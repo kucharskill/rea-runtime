@@ -1,0 +1,51 @@
+{
+  "name": "rea-runtime",
+  "version": "0.1.0",
+  "description": "Run the REA CLI and MCP server with verified, optional tools on Windows x64.",
+  "license": "MIT",
+  "author": "Łukasz Kucharski",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kucharskill/rea-runtime.git"
+  },
+  "homepage": "https://github.com/kucharskill/rea-runtime#readme",
+  "bugs": {
+    "url": "https://github.com/kucharskill/rea-runtime/issues"
+  },
+  "type": "module",
+  "bin": {
+    "rea-runtime": "cli.js"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "cli.js",
+    "modules/runtime.js",
+    "modules/process.js",
+    "modules/provider.js",
+    "modules/archive.js",
+    "modules/cache-lock.js",
+    "modules/install.js"
+  ],
+  "engines": {
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check cli.js && node --check scripts/release.mjs && npm test",
+    "check:package": "node scripts/check-package.mjs",
+    "check:windows": "node scripts/windows.mjs"
+  },
+  "dependencies": {
+    "proper-lockfile": "^4.1.2",
+    "semver": "^7.8.6",
+    "tar-stream": "^3.3.0",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.3"
+  }
+}
