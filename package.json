@@ -1,6 +1,6 @@
 {
   "name": "rea-runtime",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Run the REA CLI and MCP server with verified, optional tools on Windows x64.",
   "license": "MIT",
   "author": "Łukasz Kucharski",
