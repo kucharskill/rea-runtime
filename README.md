@@ -1,12 +1,14 @@
 # REA Runtime
 
-Run the [REA CLI and MCP server](https://github.com/morluto/rea) on Windows x64 with a private copy of REA and optional tools.
+Run the [REA CLI](https://github.com/morluto/rea) on Windows x64 without installing REA globally.
 
 ```powershell
 npx -y --prefer-online rea-runtime@latest --version
 ```
 
-The first run downloads REA. The command prints its version, for example `7.2.0`. Use x64 Node.js with npm. REA 7.2.0 requires Node `^22.23.4 || ^24.22.1 || >=26.12.1`.
+The command prints the REA version, for example `7.2.0`. The `@latest` tag selects the wrapper version. The first version check downloads REA with its bundled dependencies and skips optional modules.
+
+Use x64 Node.js with npm. REA 7.2.0 requires Node `^22.23.4 || ^24.22.1 || >=26.12.1`.
 
 ## Start an MCP session
 
@@ -14,7 +16,11 @@ The first run downloads REA. The command prints its version, for example `7.2.0`
 npx -y --prefer-online rea-runtime@latest mcp
 ```
 
-This starts REA over stdio with its original tools and schemas. Discovery needs only REA. To enable optional tools, set `REA_RUNTIME_MODULES` in the MCP client's environment before starting the server. Restart the session after changing the selection.
+REA serves its tools and schemas over stdio. Discovery requires no optional modules. To enable them, set `REA_RUNTIME_MODULES` in your MCP client's environment and restart the session.
+
+## Choose modules
+
+In PowerShell, select modules for the current shell and check their status.
 
 ```powershell
 $env:REA_RUNTIME_MODULES = "ghidra,jadx"
@@ -22,11 +28,12 @@ npx -y --prefer-online rea-runtime@latest runtime prepare
 npx -y --prefer-online rea-runtime@latest doctor --provider ghidra --provider jadx --format json
 ```
 
-Look for `"healthy":true` in the scoped report. Preparing large downloads in advance helps clients with short startup timeouts.
+Look for `"healthy":true` in the report. Preparing large downloads before connecting helps avoid MCP startup timeouts.
 
-## Choose tools
+- `runtime prepare ghidra jadx` adds both modules for that command only. It leaves the MCP client's selection unchanged.
+- `runtime info --json` prepares the selected modules and prints versions, paths and checksums.
 
-`runtime prepare ghidra jadx` prepares the named tools in addition to the environment selection. The selection applies to this invocation. `runtime info --json` prepares the current selection and reports versions, paths and checksums. Other arguments go directly to REA.
+The wrapper forwards other commands to REA. It selects modules automatically for JADX, Apktool, `inspect-wasm-artifact` and `doctor` with `--provider ghidra` or `--provider jadx`. For ambiguous commands, set `REA_RUNTIME_MODULES`. Help and version flags skip optional modules.
 
 | Module | What REA receives | Version setting |
 | --- | --- | --- |
@@ -37,8 +44,6 @@ Look for `"healthy":true` in the scoped report. Preparing large downloads in adv
 | `adb` | [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) via `REA_ADB_PATH` | `REA_RUNTIME_ADB` required |
 
 Ghidra, JADX and Apktool share a private [Temurin JDK](https://adoptium.net/temurin/releases/). Set `REA_RUNTIME_JDK` to an exact build such as `27.0.1.1+4` to pin it. Only child processes receive the selected `JAVA_HOME` and updated `PATH`.
-
-CLI commands for JADX, Apktool and WASM inspection select their tool automatically. So does `doctor --provider ghidra` or `doctor --provider jadx`. For commands with several possible providers, set `REA_RUNTIME_MODULES` explicitly. Help and version flags skip optional tools.
 
 ## Android Platform-Tools
 
@@ -52,13 +57,13 @@ $env:REA_RUNTIME_ADB_ZIP = "C:\Downloads\platform-tools_r37.0.3-win.zip"
 npx -y --prefer-online rea-runtime@latest runtime prepare
 ```
 
-For a direct Google download, omit `REA_RUNTIME_ADB_ZIP`. Only after accepting Google's terms yourself, set both `REA_RUNTIME_SDK_LICENSE_ACCEPTED=true` and `REA_RUNTIME_ADB_DOWNLOAD=true`. The pinned release must appear on Google's stable channel. Keep the version and hash set for later starts. The ZIP is only needed for installation.
+For a direct Google download, leave `REA_RUNTIME_ADB_ZIP` unset. Only after accepting Google's terms yourself, set both `REA_RUNTIME_SDK_LICENSE_ACCEPTED=true` and `REA_RUNTIME_ADB_DOWNLOAD=true`. The pinned release must appear on Google's stable channel. Keep the version and hash set for later starts. The ZIP is only needed for installation.
 
 ## Updates and offline use
 
-The default cache is `%LOCALAPPDATA%\rea-runtime`. Set `REA_RUNTIME_CACHE` to a private absolute local directory to change it. The wrapper verifies the full [rea-agents](https://www.npmjs.com/package/rea-agents) archive against npm SHA-512 and optional downloads against SHA-256. It uses the dependencies bundled with REA. Separately installed optional integrations are outside this package.
+The default cache is `%LOCALAPPDATA%\rea-runtime`. To change it, set `REA_RUNTIME_CACHE` to an absolute path on a local drive without semicolons. The wrapper verifies the [rea-agents](https://www.npmjs.com/package/rea-agents) archive against npm SHA-512 and optional downloads against SHA-256.
 
-By default, the wrapper checks for updates to REA and selected tools on first use and at most once every 24 hours per selection, including failed attempts. It keeps verified installations for fallback. Use `REA_RUNTIME_VERSION=7.2.0` to pin REA. Version settings take exact release numbers without a leading `v`.
+The wrapper checks for updates to REA and selected tools on first use and at most once every 24 hours per selection, including failed attempts. It keeps verified installations for fallback. Restart an MCP session to use updated tools. To pin a version, use the exact release number without a leading `v`, for example `REA_RUNTIME_VERSION=7.2.0`.
 
 Set `REA_RUNTIME_OFFLINE=true` to use only verified installations. For a disconnected machine, install the wrapper locally in advance and run `rea-runtime` directly. `npx --prefer-online` may contact npm before the wrapper starts.
 
